@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 480" role="img" aria-label="Caesar OSM agent architecture diagram">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#12040a"/>
+      <stop offset="1" stop-color="#4c0000"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#f99119"/>
+      <stop offset="1" stop-color="#ff1744"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="480" fill="url(#bg)"/>
+  <g opacity="0.15" stroke="#ff6b4a" stroke-width="1">
+    <circle cx="400" cy="240" r="90" fill="none"/><circle cx="400" cy="240" r="150" fill="none"/><circle cx="400" cy="240" r="210" fill="none"/>
+  </g>
+  <text x="400" y="62" text-anchor="middle" fill="#ffffff" font-family="monospace" font-size="22" font-weight="bold">CAESAR OSM 2.0</text>
+  <text x="400" y="90" text-anchor="middle" fill="#e0b3b3" font-family="monospace" font-size="13">LLM proposes · engine disposes</text>
+  <g fill="#1b0707" stroke="#b8321a" stroke-width="2" font-family="monospace" font-size="14">
+    <rect x="70" y="150" width="180" height="62" rx="10"/><rect x="310" y="130" width="180" height="62" rx="10"/><rect x="550" y="150" width="180" height="62" rx="10"/>
+    <rect x="70" y="290" width="180" height="62" rx="10"/><rect x="310" y="310" width="180" height="62" rx="10"/><rect x="550" y="290" width="180" height="62" rx="10"/>
+  </g>
+  <g fill="#ffffff" text-anchor="middle" font-family="monospace" font-size="14">
+    <text x="160" y="186">Scope Engine</text><text x="400" y="166">Reasoning Engine</text><text x="640" y="186">Evidence Gate</text>
+    <text x="160" y="326">Blackboard</text><text x="400" y="346">Sandboxed Exec</text><text x="640" y="326">SARIF / Reports</text>
+  </g>
+  <g stroke="url(#accent)" stroke-width="2.5" fill="none">
+    <path d="M250 180 L310 162"/><path d="M490 162 L550 180"/><path d="M640 212 L640 290"/><path d="M550 320 L490 340"/><path d="M310 340 L250 320"/><path d="M160 290 L160 212"/>
+  </g>
+  <rect x="255" y="404" width="290" height="36" rx="8" fill="url(#accent)"/>
+  <text x="400" y="428" text-anchor="middle" fill="#1a0303" font-family="monospace" font-size="14" font-weight="bold">AUTONOMOUS · AUDITED · RESUMABLE</text>
+</svg>

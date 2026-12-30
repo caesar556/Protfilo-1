@@ -1,71 +1,75 @@
-import { Sectionwrapper } from '../hooks';
-import { styles } from '../utils/styles';
-import ProjectCard from './ProjectCard';
-import { projects } from '../constants/constants';
-import gsap from "gsap";
-import { useGSAP } from "@gsap/react";
-import { ScrollTrigger } from "gsap/all";
-
-gsap.registerPlugin(ScrollTrigger);
+import { useRef } from "react";
+import { Sectionwrapper, usePrefersReducedMotion } from "../hooks";
+import { styles } from "../utils/styles";
+import { gsap, ScrollTrigger, useGSAP, MOTION } from "../utils/gsap";
+import ProjectCard from "./ProjectCard";
+import { projects } from "../constants/constants";
 
 const Projects = () => {
-  useGSAP(() => {
-    gsap.fromTo(
-      "#h-project-animation",
-      { scale: 0.8, opacity: 0, y: 40 },
-      {
-        opacity: 1,
-        y: 0,
-        scale: 1,
-        duration: 1.5,
-        ease: "power2.inOut",
-        scrollTrigger: {
-          trigger: "#h-project-animation",
-          start: "top 80%",
-          end: "top 50%",
-          scrub: true,
-        },
-      }
-    );
+  const rootRef = useRef(null);
+  const reducedMotion = usePrefersReducedMotion();
 
-    gsap.fromTo(
-      "#p-project-animation",
-      { opacity: 0, y: 50, x: -120 },
-      {
-        opacity: 1,
-        y: 0,
-        x: 0,
-        duration: 2,
-        ease: "power2.inOut",
-        scrollTrigger: {
-          trigger: "#p-project-animation",
-          start: "top 90%",
-          end: "top 60%",
-          scrub: true,
-        },
-      }
-    );
-  });
+  useGSAP(
+    () => {
+      if (reducedMotion) return;
+
+      gsap.fromTo(
+        ".projects-reveal",
+        { opacity: 0, y: 32 },
+        {
+          opacity: 1,
+          y: 0,
+          duration: MOTION.duration,
+          stagger: MOTION.stagger,
+          ease: MOTION.ease,
+          scrollTrigger: {
+            trigger: rootRef.current,
+            start: MOTION.revealStart,
+            once: true,
+          },
+        }
+      );
+
+      gsap.set(".project-card", { opacity: 0, y: 44 });
+      ScrollTrigger.batch(".project-card", {
+        start: "top 92%",
+        once: true,
+        onEnter: (batch) =>
+          gsap.to(batch, {
+            opacity: 1,
+            y: 0,
+            duration: 0.85,
+            stagger: 0.12,
+            ease: MOTION.ease,
+            overwrite: true,
+          }),
+      });
+    },
+    { scope: rootRef, dependencies: [reducedMotion] }
+  );
+
   return (
-    <section>
-      <div className="special-font mb-8" >
-        <p id="p-project-animation" className={`${styles.sectionSubText}`}>My work</p>
-        <h2 id="h-project-animation" className={`${styles.sectionHeadText}`}><b>p</b>rojects.</h2>
-        <p id="p-project-animation" className="text-third max-w-3xl leading-[30px] text-[17px] mt-4">
-          A collection of my work showcasing expertise in front-end development,
-          UI/UX design, and backend integration. Each project demonstrates my ability to build responsive,
-          user-friendly interfaces and implement efficient backend solutions using modern web technologies.
+    <div ref={rootRef}>
+      <div className="special-font mb-10">
+        <p className={`${styles.sectionSubText} projects-reveal`}>My work</p>
+        <h2 className={`${styles.sectionHeadText} projects-reveal`}>
+          <b>p</b>rojects.
+        </h2>
+        <p className="text-third max-w-3xl leading-[30px] text-[17px] mt-4 projects-reveal">
+          Production platforms, open-source security tooling, and accessible
+          interfaces — built with TypeScript, React, Next.js, NestJS, Go, and
+          PostgreSQL.
         </p>
       </div>
-      <div className="p-3 flex gap-14 flex-row justify-around flex-wrap" >
-        { projects.map((e, i) => (
-          <ProjectCard key = {e.name} index={i} { ...e} />
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        {projects.map((project) => (
+          <ProjectCard key={project.name} {...project} />
         ))}
-        
-
       </div>
+    </div>
+  );
+};
 
-    </section>
-  )
-}
-export default Sectionwrapper(Projects, "projects");
+const ProjectsSection = Sectionwrapper(Projects, "projects");
+export default ProjectsSection;

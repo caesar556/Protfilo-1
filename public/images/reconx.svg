@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 480" role="img" aria-label="ReconX terminal interface">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1a0303"/>
+      <stop offset="1" stop-color="#3b0000"/>
+    </linearGradient>
+    <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#f99119"/>
+      <stop offset="1" stop-color="#ff3b1f"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="480" fill="url(#bg)"/>
+  <g opacity="0.12" stroke="#f99119" stroke-width="1">
+    <path d="M0 60h800M0 120h800M0 180h800M0 240h800M0 300h800M0 360h800M0 420h800"/>
+    <path d="M80 0v480M160 0v480M240 0v480M320 0v480M400 0v480M480 0v480M560 0v480M640 0v480M720 0v480"/>
+  </g>
+  <rect x="52" y="52" width="696" height="376" rx="14" fill="#0c0606" stroke="#7a1a0a" stroke-width="2"/>
+  <rect x="52" y="52" width="696" height="42" rx="14" fill="#2b0606"/>
+  <circle cx="80" cy="73" r="6" fill="#ff3b1f"/><circle cx="102" cy="73" r="6" fill="#f99119"/><circle cx="124" cy="73" r="6" fill="#ffd166"/>
+  <text x="152" y="78" fill="#c9a8a8" font-family="monospace" font-size="14">reconx --domain target.com --web</text>
+  <g font-family="monospace" font-size="15" fill="#e6d5d5">
+    <text x="80" y="132"><tspan fill="#f99119">[+] </tspan>subfinder · assetfinder · crt.sh  <tspan fill="#ff6b4a">OK</tspan></text>
+    <text x="80" y="164"><tspan fill="#f99119">[+] </tspan>DNS / CNAME / wildcard analysis       <tspan fill="#ff6b4a">OK</tspan></text>
+    <text x="80" y="196"><tspan fill="#f99119">[+] </tspan>takeover verification (27 providers)  <tspan fill="#38ef7d">CLEAN</tspan></text>
+    <text x="80" y="228"><tspan fill="#f99119">[+] </tspan>httpx probe + TLS SAN harvest         <tspan fill="#ff6b4a">OK</tspan></text>
+    <text x="80" y="260"><tspan fill="#f99119">[+] </tspan>API + static JS asset discovery       <tspan fill="#ff6b4a">OK</tspan></text>
+    <text x="80" y="312" fill="#aaa6c3">scope-safe · request budget · JSON + Markdown reports</text>
+  </g>
+  <rect x="80" y="346" width="220" height="40" rx="6" fill="url(#accent)"/>
+  <text x="190" y="373" text-anchor="middle" fill="#1a0303" font-family="monospace" font-size="16" font-weight="bold">RECONX</text>
+  <text x="326" y="372" fill="#c9a8a8" font-family="monospace" font-size="14">python · authorized testing</text>
+</svg>

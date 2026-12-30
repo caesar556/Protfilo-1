@@ -1,162 +1,250 @@
-import lottieAnime from "../animation/Animation - 1733263918672.json";
-import Lottie from "lottie-react";
-import { useState, useRef } from "react";
-import Loader from './Loader';
-import { Sectionwrapper } from '../hooks'
-import { styles } from '../utils/styles';
+import { useEffect, useRef, useState } from "react";
 import emailjs from "@emailjs/browser";
-import gsap from "gsap";
-import { useGSAP } from "@gsap/react";
-import { ScrollTrigger } from "gsap/all";
+import { Sectionwrapper, usePrefersReducedMotion } from "../hooks";
+import { styles } from "../utils/styles";
+import { gsap, useGSAP, MOTION } from "../utils/gsap";
+import { profile } from "../constants/constants";
+import { FaEnvelope, FaPhone, FaLocationDot, FaGithub, FaLinkedin } from "react-icons/fa6";
+import AmbientVideo from "./AmbientVideo";
 
-gsap.registerPlugin(ScrollTrigger);
-
+const loadLottie = () =>
+  Promise.all([
+    import("lottie-react"),
+    import("../animation/Animation - 1733263918672.json"),
+  ]);
 
 const Contact = () => {
-  const [isLoading, setIsLoading] = useState(true);
+  const [lottieData, setLottieData] = useState(null);
+  const [LottieComponent, setLottieComponent] = useState(null);
   const [loadingForm, setLoadingForm] = useState(false);
-  const [form, setForm] = useState({
-    name: "",
-    email: "",
-    message: "",
-  })
-  const formRef = useRef(null);
+  const [status, setStatus] = useState(null);
+  const [form, setForm] = useState({ name: "", email: "", message: "" });
 
-  const handleLoading = () => {
-    setIsLoading(false);
-  }
-  const handleChange = (e) => {
-    const { name, value } = e.target;
-    setForm((prevForm) => ({
-      ...prevForm,
-      [name]: value,
-    }));
+  const rootRef = useRef(null);
+  const formRef = useRef(null);
+  const lottieRef = useRef(null);
+  const reducedMotion = usePrefersReducedMotion();
+
+  useEffect(() => {
+    if (reducedMotion) return undefined;
+    const node = rootRef.current;
+    const load = () => {
+      if (lottieData) return;
+      loadLottie().then(([componentModule, dataModule]) => {
+        setLottieComponent(() => componentModule.default);
+        setLottieData(dataModule.default);
+      });
+    };
+
+    if (!node || typeof IntersectionObserver === "undefined") {
+      load();
+      return undefined;
+    }
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (entry.isIntersecting) {
+          load();
+          lottieRef.current?.play();
+        } else {
+          lottieRef.current?.pause();
+        }
+      },
+      { rootMargin: "150px 0px" }
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [lottieData, reducedMotion]);
+
+  const handleChange = (event) => {
+    const { name, value } = event.target;
+    setForm((prev) => ({ ...prev, [name]: value }));
   };
 
-  const handleSubmitForm = (e) => {
-    e.preventDefault();
+  const handleSubmitForm = async (event) => {
+    event.preventDefault();
     setLoadingForm(true);
-    emailjs.send(
-      import.meta.env.VITE_EMAILJS_SERVICE_ID,
-      import.meta.env.VITE_EMAILJS_TEMPLATE_ID,
-      {
-        form_name: form.name,
-        to_name: "Belal Hussien",
-        from_email: form.email,
-        to_email: "bh255890@gmail.com",
-        message: form.message
-      },
-      import.meta.env.VITE_EMAILJS_PUBLIC_KEY
-    ).then(() => {
-      setLoadingForm(false);
-      alert("Thank you. I will get back to you as soon as possible.");
-      setForm({
-        name: "",
-        email: "",
-        message: "",
-      });
-    }).catch((error) => {
-      setLoadingForm(false);
-      console.log(error);
-      alert("Something went wrong.")
-    })
-  }
-  useGSAP(() => {
-    gsap.fromTo(
-      "#contact-anime",
-      { opacity: 0, x: 180 },
-      {
-        x: 0,
-        opacity: 1,
-        duration: 1.8,
-        ease: "power4.inOut",
-        scrollTrigger: {
-          trigger: "#contact-anime",
-          start: "top 80%",
-          end: "top 50%",
-          scrub: true,
-        },
-      }
-    );
-  }, [])
-  return (
-    <section id = "contact" className="min-h-[650px] relative overflow-hidden rounded-lg shadow-card" >
-      <div className="inset-0 h-full w-full absolute">
+    setStatus(null);
+    try {
+      await emailjs.send(
+        import.meta.env.VITE_EMAILJS_SERVICE_ID,
+        import.meta.env.VITE_EMAILJS_TEMPLATE_ID,
         {
-          isLoading &&
-          <Loader />
+          form_name: form.name,
+          to_name: profile.name,
+          from_email: form.email,
+          to_email: profile.email,
+          message: form.message,
+        },
+        import.meta.env.VITE_EMAILJS_PUBLIC_KEY
+      );
+      setStatus({ type: "success", text: "Thanks! I will get back to you soon." });
+      setForm({ name: "", email: "", message: "" });
+    } catch (error) {
+      console.error(error);
+      setStatus({ type: "error", text: "Something went wrong. Please email me directly." });
+    } finally {
+      setLoadingForm(false);
+    }
+  };
+
+  useGSAP(
+    () => {
+      if (reducedMotion) return;
+      gsap.fromTo(
+        ".contact-reveal",
+        { opacity: 0, x: 50 },
+        {
+          opacity: 1,
+          x: 0,
+          duration: 1,
+          stagger: 0.1,
+          ease: MOTION.ease,
+          scrollTrigger: {
+            trigger: rootRef.current,
+            start: MOTION.revealStart,
+            once: true,
+          },
         }
-        <video
-          className="object-cover h-full w-full"
-          src="videos/contact.mp4" type="video/mp4"
-          autoPlay
-          loop
-          muted
-          onLoadedData={handleLoading}
-        />
-      </div>
-      <div className="relative h-full w-full flex justify-center  xl:justify-normal">
-        <div className="w-full xl:w-1/2">
-          <div id="contact-anime" className="bg-transparent special-font sm:border border-primary my-14 max-w-[380px] mx-auto p-7 rounded-xl shadow-card ">
-            <p className={`${styles.sectionSubText}`} >Get in touch</p>
-            <h2 className={`${styles.sectionHeadText} mb-3`}><b>C</b>ontact.</h2>
-            <form
-              onSubmit={handleSubmitForm}
-              ref={formRef}
-              className="flex flex-col gap-6"
-            >
-              <label className="flex flex-col">
-                <span className="text-white font-medium mb-3">Your Name</span>
+      );
+    },
+    { scope: rootRef, dependencies: [reducedMotion] }
+  );
+
+  return (
+    <section
+      ref={rootRef}
+      className="min-h-[650px] relative overflow-hidden rounded-lg shadow-card"
+    >
+      <AmbientVideo
+        src="/videos/contact.mp4"
+        poster="/videos/contact-poster.jpg"
+      />
+      <div className="absolute inset-0 bg-black/55 z-10" />
+
+      <div className="relative z-20 h-full w-full flex justify-center xl:justify-start">
+        <div className="w-full xl:w-1/2 px-4 xl:pl-10">
+          <div className="bg-black/45 backdrop-blur-sm special-font sm:border border-red-900/50 my-14 max-w-[480px] mx-auto p-7 rounded-xl shadow-card contact-reveal">
+            <p className={`${styles.sectionSubText}`}>Get in touch</p>
+            <h2 className={`${styles.sectionHeadText} mb-3`}>
+              <b>C</b>ontact.
+            </h2>
+
+            <div className="flex flex-wrap gap-x-5 gap-y-2 text-[13px] text-third mb-6">
+              <a
+                href={`mailto:${profile.email}`}
+                className="inline-flex items-center gap-2 hover:text-white"
+              >
+                <FaEnvelope aria-hidden="true" className="text-[#f99119]" />
+                {profile.email}
+              </a>
+              <span className="inline-flex items-center gap-2">
+                <FaPhone aria-hidden="true" className="text-[#f99119]" />
+                {profile.phone}
+              </span>
+              <span className="inline-flex items-center gap-2">
+                <FaLocationDot aria-hidden="true" className="text-[#f99119]" />
+                {profile.location}
+              </span>
+              <a
+                href={profile.github}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 hover:text-white"
+              >
+                <FaGithub aria-hidden="true" className="text-[#f99119]" />
+                GitHub
+              </a>
+              <a
+                href={profile.linkedin}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 hover:text-white"
+              >
+                <FaLinkedin aria-hidden="true" className="text-[#f99119]" />
+                LinkedIn
+              </a>
+            </div>
+
+            <form onSubmit={handleSubmitForm} ref={formRef} className="flex flex-col gap-5">
+              <label className="flex flex-col" htmlFor="contact-name">
+                <span className="text-white font-medium mb-2">Your Name</span>
                 <input
+                  id="contact-name"
                   required
                   onChange={handleChange}
                   value={form.name}
                   type="text"
                   name="name"
                   placeholder="What's your good name?"
-                  className="bg-tertiary font-medium border-none py-3 px-5 rounded-lg outline-none"
+                  className="bg-tertiary font-medium border-none py-3 px-5 rounded-lg outline-none focus:ring-2 focus:ring-[#f99119]"
                 />
               </label>
-              <label className="flex flex-col">
-                <span className="text-white font-medium mb-3">Email</span>
+              <label className="flex flex-col" htmlFor="contact-email">
+                <span className="text-white font-medium mb-2">Email</span>
                 <input
+                  id="contact-email"
                   required
                   onChange={handleChange}
                   value={form.email}
                   type="email"
                   name="email"
-                  placeholder="write your Email"
-                  className="bg-tertiary font-medium py-3 px-5 rounded-lg outline-none border-none"
+                  placeholder="Write your email"
+                  className="bg-tertiary font-medium py-3 px-5 rounded-lg outline-none border-none focus:ring-2 focus:ring-[#f99119]"
                 />
               </label>
-              <label className="flex flex-col">
-                <span className="text-white font-medium mb-3">Your Message</span>
+              <label className="flex flex-col" htmlFor="contact-message">
+                <span className="text-white font-medium mb-2">Your Message</span>
                 <textarea
+                  id="contact-message"
                   required
                   onChange={handleChange}
                   value={form.message}
                   rows={4}
-                  type="text"
                   name="message"
-                  placeholder="What you want to say?"
-                  className="input bg-tertiary font-medium py-3  px-5 rounded-lg outline-none border-none"
+                  placeholder="What do you want to say?"
+                  className="input bg-tertiary font-medium py-3 px-5 rounded-lg outline-none border-none focus:ring-2 focus:ring-[#f99119]"
                 />
               </label>
               <button
                 disabled={loadingForm}
-                className={`bg-tertiary p-2 w-[80px] outline-none transition border-none rounded-lg text-[18px] font-medium ${loadingForm ? "opacity-50 cursor-not-allowed" : "hover:text-white duration-150"}`}
+                aria-busy={loadingForm}
+                className={`bg-tertiary p-2 w-[96px] outline-none border-none rounded-lg text-[16px] font-medium ${
+                  loadingForm
+                    ? "opacity-50 cursor-not-allowed"
+                    : "hover:bg-[#5A0000] hover:text-white"
+                }`}
                 type="submit"
               >
                 {loadingForm ? "Sending..." : "Send"}
               </button>
-
+              {status && (
+                <p
+                  role="status"
+                  className={`text-[13px] ${
+                    status.type === "success" ? "text-green-400" : "text-red-400"
+                  }`}
+                >
+                  {status.text}
+                </p>
+              )}
             </form>
           </div>
         </div>
-        <Lottie id="contact-anime" className=" w-1/2 h-screen hidden xl:block p-6" animationData={lottieAnime} loop={true} />
+
+        {!reducedMotion && LottieComponent && lottieData && (
+          <LottieComponent
+            lottieRef={lottieRef}
+            className="w-1/2 h-screen hidden xl:block p-6"
+            animationData={lottieData}
+            loop
+            autoplay={false}
+            rendererSettings={{ progressiveLoad: true, preserveAspectRatio: "xMidYMid meet" }}
+          />
+        )}
       </div>
     </section>
-  )
-}
+  );
+};
 
-export default Sectionwrapper(Contact, "contact");
+const ContactSection = Sectionwrapper(Contact, "contact");
+export default ContactSection;

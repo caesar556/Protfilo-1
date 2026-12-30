@@ -10,12 +10,23 @@ import reactjs from "./tech/reactjs.png";
 import redux from "./tech/redux.png";
 import tailwind from "./tech/tailwind.png";
 import typescript from "./tech/typescript.png";
+import nextjs from "./tech/nextjs.svg";
+import nestjs from "./tech/nestjs.svg";
+import postgresql from "./tech/postgresql.svg";
+import prisma from "./tech/prisma.svg";
+import typeorm from "./tech/typeorm.svg";
+import gsap from "./tech/gsap.svg";
+import redis from "./tech/redis.svg";
+import bullmq from "./tech/bullmq.svg";
+import docker from "./tech/docker.svg";
+import turborepo from "./tech/turborepo.svg";
+import playwright from "./tech/playwright.svg";
+import zod from "./tech/zod.svg";
 import icon1 from "./icon1.png";
 import icon2 from "./icon2.png";
 import icon3 from "./icon3.png";
 import icon4 from "./icon4.png";
-import project1 from './peakpx.jpg';
-import authLogo from './authLogo.png';
+import authLogo from './authLogo.webp';
 
 
 
@@ -32,10 +43,21 @@ export {
   redux,
   tailwind,
   typescript,
+  nextjs,
+  nestjs,
+  postgresql,
+  prisma,
+  typeorm,
+  gsap,
+  redis,
+  bullmq,
+  docker,
+  turborepo,
+  playwright,
+  zod,
   icon1,
   icon2,
   icon3,
   icon4,
-  project1,
   authLogo
 };

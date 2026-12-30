@@ -1,85 +1,92 @@
-import gsap from "gsap";
-import { useGSAP } from "@gsap/react";
-import { ScrollTrigger } from "gsap/all";
-import { useRef, useEffect } from "react";
 import { Tilt } from "react-tilt";
-import { FaGithub } from "react-icons/fa6";
-gsap.registerPlugin(ScrollTrigger);
+import { FaGithub, FaArrowUpRightFromSquare } from "react-icons/fa6";
+import { usePrefersReducedMotion } from "../hooks";
 
 const ProjectCard = ({
   name,
   image,
   description,
   tags,
-  index,
   source_code_link,
-  secUrl,
+  liveUrl,
+  highlight,
 }) => {
-  const cardRef = useRef(null);
-  useEffect(() => {
-    const refElement = cardRef.current;
-    const animation = gsap.fromTo(
-      refElement,
-      { opacity: 0, x: -80, scale: 0.2 },
-      {
-        x: 0,
-        scale: 1,
-        duration: 1,
-        opacity: 1,
-        delay: index * 0.5,
-        ease: "power2.inOut",
-        scrollTrigger: {
-          trigger: refElement,
-          start: "top 90%",
-          end: "top 50%",
-          toggleActions: "play none none none",
-        },
-      },
-    );
-    return () => {
-      animation.scrollTrigger.kill();
-    };
-  }, []);
+  const reducedMotion = usePrefersReducedMotion();
+  const card = (
+    <div className="project-card shadow-card p-[1px] rounded-2xl green-pink-gradient h-full">
+      <article className="card-color flex flex-col h-full rounded-2xl overflow-hidden">
+        <div className="relative w-full aspect-[5/3] bg-black/40 overflow-hidden">
+          <img
+            className="object-cover w-full h-full transition-transform duration-500 hover:scale-[1.03]"
+            src={image}
+            alt={`${name} preview`}
+            width="800"
+            height="480"
+            loading="lazy"
+            decoding="async"
+          />
+          {highlight && (
+            <span className="absolute bottom-3 left-3 px-3 py-1 rounded-full text-[11px] font-semibold bg-black/75 text-[#f99119] border border-[#f99119]/40">
+              {highlight}
+            </span>
+          )}
+        </div>
+
+        <div className="flex flex-col flex-1 p-5">
+          <h3 className="text-white font-bold text-[20px] sm:text-[22px] mb-3">
+            {name}
+          </h3>
+          <p className="text-[14px] text-third leading-relaxed flex-1">
+            {description}
+          </p>
+
+          <div className="flex flex-wrap gap-2 mt-4">
+            {tags.map((tag) => (
+              <span
+                key={`${name}-${tag.name}`}
+                className={`text-[12px] font-medium ${tag.color}`}
+              >
+                #{tag.name}
+              </span>
+            ))}
+          </div>
+
+          <div className="flex flex-wrap gap-3 mt-5 pt-4 border-t border-white/10">
+            {liveUrl && (
+              <a
+                href={liveUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`Open live demo of ${name}`}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-[#5A0000] hover:bg-[#8B0000] text-white text-[13px] font-semibold border border-red-700"
+              >
+                Live Demo <FaArrowUpRightFromSquare aria-hidden="true" />
+              </a>
+            )}
+            {source_code_link && (
+              <a
+                href={source_code_link}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`View source code of ${name} on GitHub`}
+                className="inline-flex items-center gap-2 px-4 py-2 rounded-lg bg-black/40 hover:bg-black/70 text-white text-[13px] font-semibold border border-white/15"
+              >
+                <FaGithub aria-hidden="true" /> Source
+              </a>
+            )}
+          </div>
+        </div>
+      </article>
+    </div>
+  );
+
+  if (reducedMotion) return card;
+
   return (
-    <Tilt>
-      <div
-        ref={cardRef}
-        className="shadow-card p-[1px] rounded-2xl green-pink-gradient"
-      >
-        <section className=" lg:w-[400px] h-min-[400px] card-color flex flex-col items-center p-3 rounded-2xl">
-          <div className="w-full  h-[240px]">
-            <img
-              className=" object-cover h-full w-full rounded-2xl"
-              src={image}
-            />
-          </div>
-          <div className="py-3 px-3">
-            <h2 className="text-white font-bold text-[22px] mb-2 uppercase">
-              <a href={secUrl}>{name}</a>
-            </h2>
-            <p className="text-[14px] text-third">{description}</p>
-          </div>
-          <div className="w-full flex justify-between items-center px-2 py-3">
-            <a
-              className="text-[23px] cursor-pointer hover:text-red-600 transition duration-200"
-              href={source_code_link}
-            >
-              <FaGithub />
-            </a>
-            <div className="flex gap-2">
-              {tags.map((tag) => (
-                <p
-                  key={`${name}-${tag.name}`}
-                  className={`text-[13px] ${tag.color}`}
-                >
-                  #{tag.name}
-                </p>
-              ))}
-            </div>
-          </div>
-        </section>
-      </div>
+    <Tilt options={{ max: 6, scale: 1, speed: 600, perspective: 1200 }}>
+      {card}
     </Tilt>
   );
 };
+
 export default ProjectCard;

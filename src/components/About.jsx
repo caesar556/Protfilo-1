@@ -1,72 +1,75 @@
-import { styles } from '../utils/styles';
-import { Sectionwrapper } from '../hooks';
-import { services } from '../constants/constants';
-import CardElement from './Card';
-import gsap from "gsap";
-import { useGSAP } from "@gsap/react";
-import { ScrollTrigger } from "gsap/all";
-
-gsap.registerPlugin(ScrollTrigger);
+import { useRef } from "react";
+import { styles } from "../utils/styles";
+import { Sectionwrapper, usePrefersReducedMotion } from "../hooks";
+import { gsap, ScrollTrigger, useGSAP, MOTION } from "../utils/gsap";
+import { profile, services } from "../constants/constants";
+import CardElement from "./Card";
 
 const About = () => {
-  useGSAP(() => {
-    gsap.fromTo(
-      "#text-animation",
-      { scale: 0.8, opacity: 0, y: 40 },
-      {
-        opacity: 1,
-        y: 0,
-        scale: 1,
-        duration: 1.2,
-        ease: "power2.inOut",
-        scrollTrigger: {
-          trigger: "#text-animation",
-          start: "top 80%",
-          end: "top 50%",
-          scrub: true,
-        },
-      }
-    );
+  const rootRef = useRef(null);
+  const reducedMotion = usePrefersReducedMotion();
 
-    gsap.fromTo(
-      "#p-animation",
-      { opacity: 0, y: 50 },
-      {
-        opacity: 1,
-        y: 0,
-        duration: 1.5,
-        ease: "power2.inOut",
-        scrollTrigger: {
-          trigger: "#p-animation",
-          start: "top 90%",
-          end: "top 60%",
-          scrub: true,
-        },
-      }
-    );
-  });
+  useGSAP(
+    () => {
+      if (reducedMotion) return;
+
+      gsap.fromTo(
+        ".about-reveal",
+        { opacity: 0, y: 32 },
+        {
+          opacity: 1,
+          y: 0,
+          duration: MOTION.duration,
+          stagger: MOTION.stagger,
+          ease: MOTION.ease,
+          scrollTrigger: {
+            trigger: rootRef.current,
+            start: MOTION.revealStart,
+            once: true,
+          },
+        }
+      );
+
+      gsap.set(".about-card", { opacity: 0, y: 40, scale: 0.96 });
+      ScrollTrigger.batch(".about-card", {
+        start: "top 92%",
+        once: true,
+        onEnter: (batch) =>
+          gsap.to(batch, {
+            opacity: 1,
+            y: 0,
+            scale: 1,
+            duration: 0.8,
+            stagger: 0.1,
+            ease: MOTION.ease,
+            overwrite: true,
+          }),
+      });
+    },
+    { scope: rootRef, dependencies: [reducedMotion] }
+  );
 
   return (
-    <section id="about" >
-      <div id='text-animation' className="special-font">
-        <p className={`${styles.sectionSubText} `} >Introduction</p>
-        <h2 className={`${styles.sectionHeadText} `} ><b>O</b>verview.</h2>
+    <div id="about-inner" ref={rootRef}>
+      <div className="special-font about-reveal">
+        <p className={`${styles.sectionSubText}`}>Introduction</p>
+        <h2 className={`${styles.sectionHeadText}`}>
+          <b>O</b>verview.
+        </h2>
       </div>
-      <p id='p-animation' className="text-third max-w-3xl leading-[30px] text-[17px] mt-4" >
-        I'm a backend developer with experience in
-        JavaScript, and expertise in frameworks like React, Node.js, and
-        Express and mongo DB. I'm a quick learner and create efficient,
-        scalable, and user-friendly solutions that solve real-world problems.
-        welcome in my virtual world ♤
+
+      <p className="text-third max-w-4xl leading-[30px] text-[17px] mt-5 about-reveal">
+        {profile.summary}
       </p>
-      <div className="flex flex-wrap gap-10 mt-20" >
-        {services.map((e, i) => (
-          <CardElement key={e.title} index={i} {...e} />
+
+      <div className="flex flex-wrap gap-6 mt-14 justify-center sm:justify-start">
+        {services.map((service) => (
+          <CardElement key={service.title} {...service} />
         ))}
-
       </div>
-    </section>
-  )
-}
+    </div>
+  );
+};
 
-export default Sectionwrapper(About, "about");
+const AboutSection = Sectionwrapper(About, "about");
+export default AboutSection;

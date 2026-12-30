@@ -1,160 +1,163 @@
-import { useState, useRef } from "react"
-import { styles } from '../utils/styles';
-import Loader from './Loader';
+import { useRef } from "react";
+import { styles } from "../utils/styles";
 import {
   VerticalTimeline,
   VerticalTimelineElement,
 } from "react-vertical-timeline-component";
 import "react-vertical-timeline-component/style.min.css";
-import { experiences } from '../constants/constants';
-import gsap from "gsap";
-import { useGSAP } from "@gsap/react";
-import { ScrollTrigger } from "gsap/all";
-import { authLogo } from '../assets';
+import { experiences } from "../constants/constants";
+import { gsap, useGSAP, MOTION } from "../utils/gsap";
+import { usePrefersReducedMotion } from "../hooks";
+import AmbientVideo from "./AmbientVideo";
+import SplitText from "./SplitText";
 
-
-gsap.registerPlugin(ScrollTrigger);
-
-const ExperienceCard = ({ experience }) => {
-  return (
-    <VerticalTimelineElement
-      contentStyle={{
-        background: "#6A0000",
-        color: "#fff",
-      }}
-      contentArrowStyle={{ borderRight: "7px solid  #7A0000" }}
-      date={experience.date}
-      iconStyle={{ background: experience.iconBg }}
-      icon={
-        <div className='flex justify-center items-center w-full h-full'>
-          <img
-            src={experience.icon}
-            className='w-[60%] h-[60%] object-contain'
-          />
-        </div>
-      }
-    >
-      <div>
-        <h3 className='text-white text-[14px] sm:text-[20px] font-bold'>{experience.title}</h3>
-        <p
-          className='text-secondary text-[10px] sm:text-[14px] font-semibold overflow-hidden'
-          style={{ margin: 0 }}
-        >
-        </p>
+const ExperienceCard = ({ experience, index }) => (
+  <VerticalTimelineElement
+    id={`experience-${index}`}
+    contentStyle={{ background: "#6A0000", color: "#fff", boxShadow: "0 20px 60px rgba(0,0,0,0.5)" }}
+    contentArrowStyle={{ borderRight: "7px solid #7A0000" }}
+    date={experience.date}
+    iconStyle={{ background: experience.iconBg, boxShadow: "0 0 0 4px rgba(255,255,255,0.1)" }}
+    icon={
+      <div className="flex justify-center items-center w-full h-full">
+        <img
+          src={experience.icon}
+          alt=""
+          aria-hidden="true"
+          className="w-[60%] h-[60%] object-contain"
+          loading="lazy"
+          decoding="async"
+        />
       </div>
-
-      <ul className='mt-3 list-disc ml-5 space-y-2'>
+    }
+  >
+    <div className="story-card-body">
+      <h3 className="text-white text-[16px] sm:text-[20px] font-bold">
+        {experience.title}
+      </h3>
+      <p className="text-[#ffd9b3] text-[12px] sm:text-[13px] font-medium mt-1">
+        {experience.company}
+      </p>
+      <ul className="mt-3 list-disc ml-5 space-y-2">
         {experience.points.map((point, index) => (
           <li
             key={`experience-point-${index}`}
-            className='text-white-100 text-[10px] sm:text-[14px] pl-1 tracking-wider'
+            className="text-white-100 text-[12px] sm:text-[14px] pl-1 leading-relaxed"
           >
             {point}
           </li>
         ))}
       </ul>
-    </VerticalTimelineElement>
-  );
-};
-
+      {experience.liveUrl && (
+        <a
+          href={experience.liveUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="inline-block mt-4 text-[13px] font-semibold text-[#f99119] hover:text-white"
+        >
+          View live site ↗
+        </a>
+      )}
+    </div>
+  </VerticalTimelineElement>
+);
 
 const Story = () => {
-  const [isLoading, setIsLoading] = useState(true);
-  const handleLoading = () => {
-    setIsLoading(false);
-  }
-  const textRef = useRef(null);
-  useGSAP(() => {
-    const text = textRef.current;
+  const rootRef = useRef(null);
+  const reducedMotion = usePrefersReducedMotion();
 
-    const splitText = text.innerText
-      .split('')
-      .map(char => `<p class="inline-block">${char === ' ' ? '&nbsp;' : char}</p>`)
-      .join('');
+  useGSAP(
+    () => {
+      if (reducedMotion) return;
 
-    text.innerHTML = splitText;
+      gsap.fromTo(
+        ".story-char",
+        { opacity: 0, x: -24 },
+        {
+          opacity: 1,
+          x: 0,
+          duration: 0.6,
+          stagger: 0.025,
+          ease: MOTION.ease,
+          scrollTrigger: {
+            trigger: ".story-heading",
+            start: MOTION.revealStart,
+            once: true,
+          },
+        }
+      );
 
-    gsap.fromTo(
-      text.querySelectorAll('p'),
-      { opacity: 0, x: -50 },
-      {
-        opacity: 1,
-        x: 0,
-        stagger: 0.05,
-        duration: 2.6,
-        ease: 'power3.inOut',
-      }
-    );
-    gsap.fromTo(
-      "#txt-animation",
-      { scale: 0.8, opacity: 0, y: 40 },
-      {
-        opacity: 1,
-        y: 0,
-        scale: 1,
-        duration: 1.3,
-        ease: "power2.inOut",
+      gsap.fromTo(
+        ".story-heading-title",
+        { opacity: 0, y: 28 },
+        {
+          opacity: 1,
+          y: 0,
+          duration: MOTION.duration,
+          delay: 0.15,
+          ease: MOTION.ease,
+          scrollTrigger: {
+            trigger: ".story-heading",
+            start: MOTION.revealStart,
+            once: true,
+          },
+        }
+      );
+
+      gsap.to(".story-bg", {
+        yPercent: 10,
+        ease: "none",
         scrollTrigger: {
-          trigger: "#txt-animation",
-          start: "top 80%",
-          end: "top 50%",
+          trigger: rootRef.current,
+          start: "top bottom",
+          end: "bottom top",
           scrub: true,
         },
-      }
-    );
-    gsap.fromTo(
-      "#timeline-anime",
-      { opacity: 0, x: -200 },
-      {
-        x: 0,
-        opacity: 2,
-        duration: 1.6,
-        ease: "power2.out",
-        scrollTrigger: {
-          trigger: "#timeline-anime",
-          start: "top 90%",
-          end: "bottom 90%",
-          scrub: true,
-        },
-      }
-    );
-  })
+      });
+    },
+    { scope: rootRef, dependencies: [reducedMotion] }
+  );
 
   return (
-    <section className="h-screen relative overflow-hidden">
-      <div className="inset-0 h-full w-full absolute">
-        {
-          isLoading &&
-          <Loader />
-        }
-        <video
-          className="object-cover h-full w-full"
-          src="/videos/story.mp4" type="video/mp4"
-          autoPlay
-          loop
-          preload="auto"
-          muted
-          onLoadedData={handleLoading}
+    <section
+      id="story"
+      ref={rootRef}
+      className="relative min-h-screen overflow-hidden scroll-mt-0"
+    >
+      <div className="story-bg absolute inset-0">
+        <AmbientVideo
+          src="/videos/story.mp4"
+          poster="/videos/story-poster.jpg"
         />
       </div>
-      <div className=" z-20 absolute w-full flex flex-col items-center h-full">
-        <div id="txt-animation" className="special-font w-full text-center py-5 tracking-widest">
-          <p ref = {textRef} className={`${styles.sectionSubText}`}>Welcome in my world</p>
-          <h2  className={`${styles.sectionHeadText}`}><b>m</b>y <b>s</b>tory.</h2>
+      <div className="absolute inset-0 bg-black/55 z-10" />
+
+      <div className="relative z-20 w-full">
+        <div className="story-heading special-font w-full text-center py-16 tracking-widest">
+          <SplitText
+            as="p"
+            text="Welcome in my world"
+            className={styles.sectionSubText}
+            charClassName="story-char"
+          />
+          <h2 className={`${styles.sectionHeadText} story-heading-title`}>
+            <b>m</b>y <b>e</b>xperience.
+          </h2>
         </div>
-        <div id="timeline-anime" className="w-full">
+        <div className="w-full pb-10">
           <VerticalTimeline>
             {experiences.map((experience, index) => (
               <ExperienceCard
-                key={`experience-${index}`}
+                key={experience.title}
+                index={index}
                 experience={experience}
               />
             ))}
           </VerticalTimeline>
         </div>
-
       </div>
     </section>
-  )
-}
+  );
+};
+
 export default Story;
