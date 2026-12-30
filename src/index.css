@@ -195,6 +195,40 @@ button:active {
 }
 
 .card-3d,
+.contact-field-wrap span {
+  transition: color 0.25s ease;
+}
+
+.contact-field-wrap:focus-within span {
+  color: #f99119;
+}
+
+.contact-field {
+  border: 1px solid rgba(255, 255, 255, 0.05);
+  transition: border-color 0.25s ease, box-shadow 0.25s ease,
+    background-color 0.25s ease,
+    transform 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.contact-field:hover {
+  border-color: #8b0000;
+}
+
+.contact-field:focus {
+  outline: none;
+  border-color: #f99119;
+  background-color: #171632;
+  box-shadow: 0 0 0 3px rgba(249, 145, 25, 0.22),
+    0 10px 26px -12px #f99119;
+  transform: translateY(-2px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .contact-field:focus {
+    transform: none;
+  }
+}
+
 .tech-grid,
 .tech-badge,
 .tech-badge-inner {

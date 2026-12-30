@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import emailjs from "@emailjs/browser";
 import { Sectionwrapper, usePrefersReducedMotion } from "../hooks";
 import { styles } from "../utils/styles";
 import { gsap, useGSAP, MOTION } from "../utils/gsap";
@@ -16,7 +15,6 @@ const loadLottie = () =>
 const Contact = () => {
   const [lottieData, setLottieData] = useState(null);
   const [LottieComponent, setLottieComponent] = useState(null);
-  const [loadingForm, setLoadingForm] = useState(false);
   const [status, setStatus] = useState(null);
   const [form, setForm] = useState({ name: "", email: "", message: "" });
 
@@ -60,30 +58,25 @@ const Contact = () => {
     setForm((prev) => ({ ...prev, [name]: value }));
   };
 
-  const handleSubmitForm = async (event) => {
+  const handleSubmitForm = (event) => {
     event.preventDefault();
-    setLoadingForm(true);
-    setStatus(null);
+    const subject = encodeURIComponent(`Portfolio message from ${form.name}`);
+    const body = encodeURIComponent(
+      `${form.message}\n\n— ${form.name}\n${form.email}`
+    );
+    setStatus({
+      type: "success",
+      text: "Opening your email app with the message ready to send. If it didn't open, use Copy Email below.",
+    });
+    window.location.href = `mailto:${profile.email}?subject=${subject}&body=${body}`;
+  };
+
+  const handleCopyEmail = async () => {
     try {
-      await emailjs.send(
-        import.meta.env.VITE_EMAILJS_SERVICE_ID,
-        import.meta.env.VITE_EMAILJS_TEMPLATE_ID,
-        {
-          form_name: form.name,
-          to_name: profile.name,
-          from_email: form.email,
-          to_email: profile.email,
-          message: form.message,
-        },
-        import.meta.env.VITE_EMAILJS_PUBLIC_KEY
-      );
-      setStatus({ type: "success", text: "Thanks! I will get back to you soon." });
-      setForm({ name: "", email: "", message: "" });
-    } catch (error) {
-      console.error(error);
-      setStatus({ type: "error", text: "Something went wrong. Please email me directly." });
-    } finally {
-      setLoadingForm(false);
+      await navigator.clipboard.writeText(profile.email);
+      setStatus({ type: "success", text: "Email address copied to clipboard." });
+    } catch {
+      setStatus({ type: "error", text: `Copy failed — email me at ${profile.email}` });
     }
   };
 
@@ -183,7 +176,7 @@ const Contact = () => {
             </div>
 
             <form onSubmit={handleSubmitForm} ref={formRef} className="flex flex-col gap-5">
-              <label className="flex flex-col" htmlFor="contact-name">
+              <label className="contact-field-wrap flex flex-col" htmlFor="contact-name">
                 <span className="text-white font-medium mb-2">Your Name</span>
                 <input
                   id="contact-name"
@@ -193,10 +186,10 @@ const Contact = () => {
                   type="text"
                   name="name"
                   placeholder="What's your good name?"
-                  className="bg-tertiary font-medium border-none py-3 px-5 rounded-lg outline-none focus:ring-2 focus:ring-[#f99119]"
+                  className="contact-field bg-tertiary font-medium py-3 px-5 rounded-lg"
                 />
               </label>
-              <label className="flex flex-col" htmlFor="contact-email">
+              <label className="contact-field-wrap flex flex-col" htmlFor="contact-email">
                 <span className="text-white font-medium mb-2">Email</span>
                 <input
                   id="contact-email"
@@ -206,10 +199,10 @@ const Contact = () => {
                   type="email"
                   name="email"
                   placeholder="Write your email"
-                  className="bg-tertiary font-medium py-3 px-5 rounded-lg outline-none border-none focus:ring-2 focus:ring-[#f99119]"
+                  className="contact-field bg-tertiary font-medium py-3 px-5 rounded-lg"
                 />
               </label>
-              <label className="flex flex-col" htmlFor="contact-message">
+              <label className="contact-field-wrap flex flex-col" htmlFor="contact-message">
                 <span className="text-white font-medium mb-2">Your Message</span>
                 <textarea
                   id="contact-message"
@@ -219,21 +212,27 @@ const Contact = () => {
                   rows={4}
                   name="message"
                   placeholder="What do you want to say?"
-                  className="input bg-tertiary font-medium py-3 px-5 rounded-lg outline-none border-none focus:ring-2 focus:ring-[#f99119]"
+                  className="contact-field bg-tertiary font-medium py-3 px-5 rounded-lg"
                 />
               </label>
-              <button
-                disabled={loadingForm}
-                aria-busy={loadingForm}
-                className={`bg-tertiary p-2 w-[96px] outline-none border-none rounded-lg text-[16px] font-medium ${
-                  loadingForm
-                    ? "opacity-50 cursor-not-allowed"
-                    : "hover:bg-[#5A0000] hover:text-white"
-                }`}
-                type="submit"
-              >
-                {loadingForm ? "Sending..." : "Send"}
-              </button>
+              <div className="flex flex-wrap gap-3">
+                <button
+                  className="bg-[#5A0000] hover:bg-[#8B0000] px-5 py-2.5 rounded-lg text-[15px] font-semibold text-white border border-red-700 flex items-center gap-2"
+                  type="submit"
+                >
+                  <FaEnvelope aria-hidden="true" /> Send via Email
+                </button>
+                <button
+                  type="button"
+                  onClick={handleCopyEmail}
+                  className="bg-tertiary hover:bg-black/70 px-4 py-2.5 rounded-lg text-[14px] font-medium text-white border border-white/15"
+                >
+                  Copy Email
+                </button>
+              </div>
+              <p className="text-[11px] text-third">
+                Sends directly from your email app to {profile.email} — no third-party service.
+              </p>
               {status && (
                 <p
                   role="status"
