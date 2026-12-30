@@ -15,10 +15,12 @@ const Projects = () => {
 
       gsap.fromTo(
         ".projects-reveal",
-        { opacity: 0, y: 32 },
+        { opacity: 0, y: 32, rotateX: 14, z: -60, force3D: true },
         {
           opacity: 1,
           y: 0,
+          rotateX: 0,
+          z: 0,
           duration: MOTION.duration,
           stagger: MOTION.stagger,
           ease: MOTION.ease,
@@ -30,7 +32,15 @@ const Projects = () => {
         }
       );
 
-      gsap.set(".project-card", { opacity: 0, y: 44 });
+      gsap.set(".project-card", {
+        opacity: 0,
+        y: 44,
+        scale: 0.92,
+        rotateY: -35,
+        rotateX: 16,
+        z: -120,
+        force3D: true,
+      });
       ScrollTrigger.batch(".project-card", {
         start: "top 92%",
         once: true,
@@ -38,9 +48,14 @@ const Projects = () => {
           gsap.to(batch, {
             opacity: 1,
             y: 0,
+            scale: 1,
+            rotateY: 0,
+            rotateX: 0,
+            z: 0,
             duration: 0.85,
             stagger: 0.12,
             ease: MOTION.ease,
+            force3D: true,
             overwrite: true,
           }),
       });
@@ -49,7 +64,7 @@ const Projects = () => {
   );
 
   return (
-    <div ref={rootRef}>
+    <div ref={rootRef} className="stage-3d-deep">
       <div className="special-font mb-10">
         <p className={`${styles.sectionSubText} projects-reveal`}>My work</p>
         <h2 className={`${styles.sectionHeadText} projects-reveal`}>

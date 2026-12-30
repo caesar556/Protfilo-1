@@ -10,7 +10,16 @@ const Tech = () => {
   useGSAP(
     () => {
       if (reducedMotion) return;
-      gsap.set(".tech-badge", { opacity: 0, rotateY: 70, y: 20 });
+
+      gsap.set(".tech-badge", {
+        opacity: 0,
+        rotateY: -70,
+        rotateX: 22,
+        z: -120,
+        scale: 0.85,
+        force3D: true,
+      });
+
       ScrollTrigger.batch(".tech-badge", {
         start: "top 94%",
         once: true,
@@ -18,13 +27,33 @@ const Tech = () => {
           gsap.to(batch, {
             opacity: 1,
             rotateY: 0,
-            y: 0,
-            duration: 0.7,
-            stagger: 0.04,
+            rotateX: 0,
+            z: 0,
+            scale: 1,
+            duration: 0.75,
+            stagger: 0.035,
             ease: MOTION.ease,
+            force3D: true,
             overwrite: true,
           }),
       });
+
+      gsap.fromTo(
+        ".tech-grid",
+        { rotateX: 8, y: 24 },
+        {
+          rotateX: -6,
+          y: -16,
+          ease: "none",
+          force3D: true,
+          scrollTrigger: {
+            trigger: rootRef.current,
+            start: "top bottom",
+            end: "bottom top",
+            scrub: 0.6,
+          },
+        }
+      );
     },
     { scope: rootRef, dependencies: [reducedMotion] }
   );
@@ -37,23 +66,26 @@ const Tech = () => {
       <h2 className="text-white font-black text-3xl sm:text-5xl mb-10 special-font">
         <b>t</b>ools &amp; <b>t</b>echnologies.
       </h2>
-      <div className="flex gap-x-8 gap-y-8 flex-wrap justify-center">
-        {technologies.map((technology) => (
-          <div
-            key={technology.name}
-            title={technology.name}
-            className={`tech-badge shadow-2xl shadow-black w-20 h-20 sm:w-24 sm:h-24 border-2 ${technology.borderColor} text-center rounded-full p-3 bg-black flex items-center justify-center hover:-translate-y-1 transition-transform duration-300`}
-          >
-            <img
-              src={technology.icon}
-              alt={technology.name}
-              className="w-12 h-12 object-contain mx-auto"
-              loading="lazy"
-              decoding="async"
-            />
-          </div>
-        ))}
-      </div>    
+      <div className="tech-stage">
+        <div className="tech-grid flex gap-x-8 gap-y-8 flex-wrap justify-center">
+          {technologies.map((technology) => (
+            <div key={technology.name} className="tech-badge" title={technology.name}>
+              <div
+                className={`tech-badge-inner w-20 h-20 sm:w-24 sm:h-24 border-2 ${technology.borderColor} text-center rounded-full p-3 flex items-center justify-center`}
+              >
+                <img
+                  src={technology.icon}
+                  alt={technology.name}
+                  className="w-12 h-12 object-contain mx-auto"
+                  loading="lazy"
+                  decoding="async"
+                />
+              </div>
+            </div>
+          ))}
+        </div>
+      </div>
+    
     </div>
   );
 };

@@ -92,10 +92,13 @@ const Contact = () => {
       if (reducedMotion) return;
       gsap.fromTo(
         ".contact-reveal",
-        { opacity: 0, x: 50 },
+        { opacity: 0, x: 50, rotateY: 18, rotateX: 10, z: -90, force3D: true },
         {
           opacity: 1,
           x: 0,
+          rotateY: 0,
+          rotateX: 0,
+          z: 0,
           duration: 1,
           stagger: 0.1,
           ease: MOTION.ease,
@@ -106,6 +109,19 @@ const Contact = () => {
           },
         }
       );
+
+      gsap.to(".contact-bg", {
+        yPercent: 8,
+        rotateX: 4,
+        force3D: true,
+        ease: "none",
+        scrollTrigger: {
+          trigger: rootRef.current,
+          start: "top bottom",
+          end: "bottom top",
+          scrub: true,
+        },
+      });
     },
     { scope: rootRef, dependencies: [reducedMotion] }
   );
@@ -113,11 +129,12 @@ const Contact = () => {
   return (
     <section
       ref={rootRef}
-      className="min-h-[650px] relative overflow-hidden rounded-lg shadow-card"
+      className="min-h-[650px] relative overflow-hidden rounded-lg shadow-card stage-3d"
     >
       <AmbientVideo
         src="/videos/contact.mp4"
         poster="/videos/contact-poster.jpg"
+        className="contact-bg"
       />
       <div className="absolute inset-0 bg-black/55 z-10" />
 

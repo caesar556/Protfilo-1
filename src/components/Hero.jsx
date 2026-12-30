@@ -17,10 +17,16 @@ const Hero = () => {
       const tl = gsap.timeline({ defaults: { ease: MOTION.ease } });
 
       tl.fromTo(
-        ".hero-line",
-        { scaleY: 0 },
-        { scaleY: 1, transformOrigin: "top center", duration: 0.7 }
+        ".hero-content",
+        { rotateY: -10, rotateX: 6, z: -60, force3D: true },
+        { rotateY: 0, rotateX: 0, z: 0, duration: 0.9, ease: MOTION.ease },
+        0
       )
+        .fromTo(
+          ".hero-line",
+          { scaleY: 0 },
+          { scaleY: 1, transformOrigin: "top center", duration: 0.7 }
+        )
         .fromTo(
           ".hero-dot",
           { opacity: 0, scale: 0 },
@@ -48,6 +54,8 @@ const Hero = () => {
 
       gsap.to(".hero-parallax", {
         yPercent: 12,
+        rotateX: 5,
+        force3D: true,
         ease: "none",
         scrollTrigger: {
           trigger: "#home",
@@ -76,7 +84,7 @@ const Hero = () => {
     <section
       id="home"
       ref={rootRef}
-      className="w-screen h-dvh z-30 relative overflow-hidden"
+      className="w-screen h-dvh z-30 relative overflow-hidden stage-3d"
     >
       <div className="hero-parallax absolute inset-0">
         <AmbientVideo

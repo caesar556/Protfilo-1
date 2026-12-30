@@ -23,10 +23,12 @@ const Footer = () => {
       if (reducedMotion) return;
       gsap.fromTo(
         ".footer-fade",
-        { opacity: 0, y: 16 },
+        { opacity: 0, y: 16, rotateX: 16, z: -40, force3D: true },
         {
           opacity: 1,
           y: 0,
+          rotateX: 0,
+          z: 0,
           duration: 0.7,
           stagger: 0.1,
           ease: MOTION.ease,

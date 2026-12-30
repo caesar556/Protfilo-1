@@ -6,7 +6,7 @@ import {
 } from "react-vertical-timeline-component";
 import "react-vertical-timeline-component/style.min.css";
 import { experiences } from "../constants/constants";
-import { gsap, useGSAP, MOTION } from "../utils/gsap";
+import { gsap, ScrollTrigger, useGSAP, MOTION } from "../utils/gsap";
 import { usePrefersReducedMotion } from "../hooks";
 import AmbientVideo from "./AmbientVideo";
 import SplitText from "./SplitText";
@@ -72,10 +72,12 @@ const Story = () => {
 
       gsap.fromTo(
         ".story-char",
-        { opacity: 0, x: -24 },
+        { opacity: 0, x: -24, rotateY: -45, z: -40, force3D: true },
         {
           opacity: 1,
           x: 0,
+          rotateY: 0,
+          z: 0,
           duration: 0.6,
           stagger: 0.025,
           ease: MOTION.ease,
@@ -89,10 +91,12 @@ const Story = () => {
 
       gsap.fromTo(
         ".story-heading-title",
-        { opacity: 0, y: 28 },
+        { opacity: 0, y: 28, rotateX: 18, z: -70, force3D: true },
         {
           opacity: 1,
           y: 0,
+          rotateX: 0,
+          z: 0,
           duration: MOTION.duration,
           delay: 0.15,
           ease: MOTION.ease,
@@ -104,8 +108,34 @@ const Story = () => {
         }
       );
 
+      gsap.set(".story-card-body", {
+        opacity: 0,
+        rotateY: -22,
+        rotateX: 8,
+        x: -28,
+        force3D: true,
+      });
+      ScrollTrigger.batch(".story-card-body", {
+        start: "top 92%",
+        once: true,
+        onEnter: (batch) =>
+          gsap.to(batch, {
+            opacity: 1,
+            rotateY: 0,
+            rotateX: 0,
+            x: 0,
+            duration: 0.8,
+            stagger: 0.12,
+            ease: MOTION.ease,
+            force3D: true,
+            overwrite: true,
+          }),
+      });
+
       gsap.to(".story-bg", {
         yPercent: 10,
+        rotateX: 5,
+        force3D: true,
         ease: "none",
         scrollTrigger: {
           trigger: rootRef.current,
@@ -122,7 +152,7 @@ const Story = () => {
     <section
       id="story"
       ref={rootRef}
-      className="relative min-h-screen overflow-hidden scroll-mt-0"
+      className="relative min-h-screen overflow-hidden scroll-mt-0 stage-3d-deep"
     >
       <div className="story-bg absolute inset-0">
         <AmbientVideo

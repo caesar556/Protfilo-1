@@ -13,7 +13,7 @@ const ProjectCard = ({
 }) => {
   const reducedMotion = usePrefersReducedMotion();
   const card = (
-    <div className="project-card shadow-card p-[1px] rounded-2xl green-pink-gradient h-full">
+    <div className="project-card card-3d shadow-card p-[1px] rounded-2xl green-pink-gradient h-full">
       <article className="card-color flex flex-col h-full rounded-2xl overflow-hidden">
         <div className="relative w-full aspect-[5/3] bg-black/40 overflow-hidden">
           <img
@@ -26,7 +26,7 @@ const ProjectCard = ({
             decoding="async"
           />
           {highlight && (
-            <span className="absolute bottom-3 left-3 px-3 py-1 rounded-full text-[11px] font-semibold bg-black/75 text-[#f99119] border border-[#f99119]/40">
+            <span className="project-badge-3d absolute bottom-3 left-3 px-3 py-1 rounded-full text-[11px] font-semibold bg-black/75 text-[#f99119] border border-[#f99119]/40">
               {highlight}
             </span>
           )}
@@ -83,7 +83,7 @@ const ProjectCard = ({
   if (reducedMotion) return card;
 
   return (
-    <Tilt options={{ max: 6, scale: 1, speed: 600, perspective: 1200 }}>
+    <Tilt options={{ max: 8, scale: 1, speed: 600, perspective: 1200 }}>
       {card}
     </Tilt>
   );

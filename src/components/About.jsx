@@ -15,10 +15,12 @@ const About = () => {
 
       gsap.fromTo(
         ".about-reveal",
-        { opacity: 0, y: 32 },
+        { opacity: 0, y: 32, rotateX: 14, z: -60, force3D: true },
         {
           opacity: 1,
           y: 0,
+          rotateX: 0,
+          z: 0,
           duration: MOTION.duration,
           stagger: MOTION.stagger,
           ease: MOTION.ease,
@@ -30,7 +32,15 @@ const About = () => {
         }
       );
 
-      gsap.set(".about-card", { opacity: 0, y: 40, scale: 0.96 });
+      gsap.set(".about-card", {
+        opacity: 0,
+        y: 40,
+        scale: 0.96,
+        rotateY: -45,
+        rotateX: 16,
+        z: -100,
+        force3D: true,
+      });
       ScrollTrigger.batch(".about-card", {
         start: "top 92%",
         once: true,
@@ -39,9 +49,13 @@ const About = () => {
             opacity: 1,
             y: 0,
             scale: 1,
+            rotateY: 0,
+            rotateX: 0,
+            z: 0,
             duration: 0.8,
             stagger: 0.1,
             ease: MOTION.ease,
+            force3D: true,
             overwrite: true,
           }),
       });
@@ -50,7 +64,7 @@ const About = () => {
   );
 
   return (
-    <div id="about-inner" ref={rootRef}>
+    <div id="about-inner" ref={rootRef} className="stage-3d">
       <div className="special-font about-reveal">
         <p className={`${styles.sectionSubText}`}>Introduction</p>
         <h2 className={`${styles.sectionHeadText}`}>
