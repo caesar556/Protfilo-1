@@ -22,9 +22,13 @@ import {
   redis,
   bullmq,
   docker,
-  turborepo,
   playwright,
   zod,
+  python,
+  ghidra,
+  gdb,
+  wireshark,
+  burpsuite,
 } from "../assets";
 
 export const profile = {
@@ -72,9 +76,14 @@ const technologies = [
   { name: "Redis", icon: redis, borderColor: "border-red-700" },
   { name: "BullMQ", icon: bullmq, borderColor: "border-rose-600" },
   { name: "Docker", icon: docker, borderColor: "border-cyan-600" },
-  { name: "Turborepo", icon: turborepo, borderColor: "border-purple-500" },
+ 
   { name: "Playwright", icon: playwright, borderColor: "border-emerald-600" },
   { name: "Zod", icon: zod, borderColor: "border-blue-500" },
+  { name: "Python", icon: python, borderColor: "border-yellow-400" },
+  { name: "Ghidra", icon: ghidra, borderColor: "border-orange-600" },
+  { name: "GDB", icon: gdb, borderColor: "border-amber-500" },
+  { name: "Burp Suite", icon: burpsuite, borderColor: "border-orange-500" },
+  { name: "Wireshark", icon: wireshark, borderColor: "border-sky-500" },
   { name: "JavaScript", icon: javascript, borderColor: "border-yellow-400" },
   { name: "MongoDB", icon: mongodb, borderColor: "border-green-700" },
   { name: "Git", icon: git, borderColor: "border-orange-900" },
@@ -134,7 +143,7 @@ const projects = [
     ],
     image: "/images/bkott.svg",
     liveUrl: "https://bkott.com/en",
-    source_code_link: "https://github.com/caesar556",
+    source_code_link: "",
     highlight: "100 Lighthouse · 0.014 CLS",
   },
   {

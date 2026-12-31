@@ -22,6 +22,11 @@ import docker from "./tech/docker.svg";
 import turborepo from "./tech/turborepo.svg";
 import playwright from "./tech/playwright.svg";
 import zod from "./tech/zod.svg";
+import python from "./tech/python.svg";
+import ghidra from "./tech/ghidra.svg";
+import gdb from "./tech/gdb.svg";
+import wireshark from "./tech/wireshark.svg";
+import burpsuite from "./tech/burpsuite.svg";
 import icon1 from "./icon1.png";
 import icon2 from "./icon2.png";
 import icon3 from "./icon3.png";
@@ -55,6 +60,11 @@ export {
   turborepo,
   playwright,
   zod,
+  python,
+  ghidra,
+  gdb,
+  wireshark,
+  burpsuite,
   icon1,
   icon2,
   icon3,
